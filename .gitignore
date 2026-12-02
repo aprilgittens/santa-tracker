@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.local
+.vercel/
+
+# Design tooling (Impeccable) working files
+.impeccable/
+PRODUCT.md
+DESIGN.md
+
+# Design mockup (reference only)
+Minimalist Pink Santa Tracker Map.png
+
+# Using an existing n8n workflow instead of the bundled export
+n8n/
