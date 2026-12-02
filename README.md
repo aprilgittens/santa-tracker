@@ -10,7 +10,7 @@ santa-tracker.n8n.io/api/info ──► n8n ──POST──► /api/santa ─�
 
 1. **n8n** reads Santa's position from the public n8n Santa API on a schedule.
 2. It **POSTs** the fields we need to `/api/santa`, with a bearer token.
-3. `/api/santa` validates the payload and **overwrites one Redis key** (`santa:latest`).
+3. `/api/santa` validates the payload and **overwrites one Redis key** (`santa:location`).
 4. The **page polls** `GET /api/santa` every 2 minutes, turns lat/lng into a spot on the map and moves the glowing dot. There are no reloads and no redeploys.
 
 ## The whole projection, in two lines
