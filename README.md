@@ -1,11 +1,15 @@
 # Santa Tracker
 
+![The Santa Tracker page: a pink world map with Santa's current position and his current and next stop](santa-tracker.png)
+
 A Christmas Eve display that shows where Santa is on a world map, plus his current and next stop. It updates itself every 2 minutes.
 
 1. **n8n** reads Santa's position from the public n8n Santa API on a schedule.
 2. It **POSTs** the fields we need to `/api/santa`, with a bearer token.
 3. `/api/santa` validates the payload and **overwrites one Redis key** (`santa:location`).
 4. The **page polls** `GET /api/santa` every 2 minutes, turns lat/lng into a spot on the map and moves the glowing dot. There are no reloads and no redeploys.
+
+Read the blog post: [How I Built a Santa Tracker](https://builds.prettywiredlabs.com/journal/how-i-built-a-santa-tracker)
 
 ## The whole projection, in two lines
 
