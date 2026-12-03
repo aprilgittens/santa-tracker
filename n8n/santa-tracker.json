@@ -1,0 +1,368 @@
+{
+  "name": "santa-tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        64
+      ],
+      "id": "d25f9538-2298-496d-a519-331382782dfb",
+      "name": "Poll every 2 minutes"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        896,
+        160
+      ],
+      "id": "d421456b-699d-48e2-9d70-2b16a9c236db",
+      "name": "No new location"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "yCuaq5MvxKPWRoc0",
+          "mode": "list",
+          "cachedResultName": "santa-tracker-state",
+          "cachedResultUrl": "/projects/z8wx73shpiy4dNae/datatables/yCuaq5MvxKPWRoc0"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tracker_id",
+              "keyValue": "santa_2026"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        64
+      ],
+      "id": "c0f8b3df-ff2e-4129-9a11-ab0983e2102d",
+      "name": "Get Saved Cursor"
+    },
+    {
+      "parameters": {
+        "url": "https://santa-tracker.n8n.io/api/info",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "since",
+              "value": "={{ Math.max(0, $json.cursor) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        64
+      ],
+      "id": "65b8983a-2c95-4d4a-8f8b-1748ee31a4be",
+      "name": "Get Santa's location"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6e49f5e8-ab12-442e-a873-23e2e06eeab7",
+              "leftValue": "={{ Number($json.route.cursor) }}",
+              "rightValue": "={{ $('Get Saved Cursor').first().json.cursor }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "194a6977-3f6e-487a-af3b-3eef7418bd42",
+              "leftValue": "={{ $json.route?.cursor != null && String($json.route.cursor).trim() !== '' && Number.isFinite(Number($json.route.cursor)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        64
+      ],
+      "id": "67399044-ee9a-4603-a43e-e044749db748",
+      "name": "Has Cursor Changed?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "729fcaa4-7556-4cd7-a2ed-3df194128b89",
+              "name": "cursor",
+              "value": "={{ Number($json.route.cursor) }}\n",
+              "type": "number"
+            },
+            {
+              "id": "1ae41f47-b86f-4a52-b032-6dc19c973c75",
+              "name": "currentStop.city",
+              "value": "={{ $json.current.city }}",
+              "type": "string"
+            },
+            {
+              "id": "76dcf5b4-1591-4458-8cf3-f8e1ef9bf498",
+              "name": "currentStop.country",
+              "value": "={{ $json.current.country }}",
+              "type": "string"
+            },
+            {
+              "id": "4f7c2209-c2b6-4191-9f55-f000bfafa3ac",
+              "name": "currentStop.latitude",
+              "value": "={{ $json.current.location.lat }}",
+              "type": "number"
+            },
+            {
+              "id": "1049e005-44cd-4af0-af80-26cf80a181c4",
+              "name": "currentStop.longitude",
+              "value": "={{ $json.current.location.lng }}",
+              "type": "number"
+            },
+            {
+              "id": "bd7911bf-323f-4a3f-84ad-1a195cac2b93",
+              "name": "nextStop.city",
+              "value": "={{ $json.next.city }}",
+              "type": "string"
+            },
+            {
+              "id": "13f2bf7f-53d0-4e8e-a809-37891e6c4c50",
+              "name": "nextStop.country",
+              "value": "={{ $json.next.country }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "5cc5adef-4aa8-490c-92aa-667f7a4af9b7",
+      "name": "Prepare Map Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -32
+      ],
+      "id": "cc5f255f-985e-4952-9ed9-d60b212242b9",
+      "name": "Update Santa Tracker",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "W1DyAMSyyCke63qf",
+          "name": "Santa Tracker API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "yCuaq5MvxKPWRoc0",
+          "mode": "list",
+          "cachedResultName": "santa-tracker-state",
+          "cachedResultUrl": "/projects/z8wx73shpiy4dNae/datatables/yCuaq5MvxKPWRoc0"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tracker_id",
+              "keyValue": "santa_2026"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cursor": "={{ Number($('Prepare Map Data').first().json.cursor) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tracker_id",
+              "displayName": "tracker_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cursor",
+              "displayName": "cursor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        -32
+      ],
+      "id": "416b60bb-36c4-432d-b5e0-abe24e994a38",
+      "name": "Save New Cursor"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Poll every 2 minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Saved Cursor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Saved Cursor": {
+      "main": [
+        [
+          {
+            "node": "Get Santa's location",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Santa's location": {
+      "main": [
+        [
+          {
+            "node": "Has Cursor Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Cursor Changed?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Map Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No new location",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Map Data": {
+      "main": [
+        [
+          {
+            "node": "Update Santa Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Santa Tracker": {
+      "main": [
+        [
+          {
+            "node": "Save New Cursor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "0d5a5909-2e4f-4b75-b544-69b7ad7c5afc",
+  "meta": {
+    "instanceId": "aae7ed90aa0ba7ae56cd95ff53029c5638572f4a566ffd39eb0956a160efd2c1"
+  },
+  "nodeGroups": [],
+  "id": "IV1uM3reBQFfkkWo",
+  "tags": []
+}
